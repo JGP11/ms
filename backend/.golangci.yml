@@ -1,0 +1,27 @@
+# golangci-lint configuration
+# https://golangci-lint.run/usage/configuration/
+
+run:
+  timeout: 5m
+  tests: true
+
+linters:
+  enable:
+    - errcheck
+    - gofmt
+    - goimports
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
+  disable:
+    # El código, comentarios y nombres del dominio están en español.
+    # misspell usa diccionario inglés y marca términos como "divisiones" o
+    # "columnas" como errores, que no lo son en este proyecto.
+    - misspell
+
+linters-settings:
+  gofmt:
+    simplify: true
+  goimports:
+    local-prefixes: github.com/iosif/ms-backend

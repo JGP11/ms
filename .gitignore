@@ -1,0 +1,12 @@
+# Dependencias y artefactos del frontend
+frontend/node_modules/
+frontend/dist/
+
+# Binarios y artefactos de Go
+backend/bin/
+*.exe
+*.test
+
+# Configuración local del editor
+.obsidian/
+.DS_Store

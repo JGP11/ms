@@ -1,0 +1,16 @@
+# Despliegue gratuito en Render: un solo servicio que entrega la web y la API.
+# Conectar este repositorio en Render y leer este archivo (Blueprint) crea el servicio.
+# Los pasos están en el README.md
+services:
+  - type: web
+    name: ms
+    runtime: docker
+    plan: free
+    # Ohio (este de EE. UU.) es la región más cercana de las disponibles.
+    region: ohio
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: WEB_DIR
+        value: /app/web

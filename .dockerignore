@@ -1,0 +1,7 @@
+# Nada de esto hace falta para construir la imagen, y enviarlo solo alarga el build.
+.git
+.obsidian
+frontend/node_modules
+frontend/dist
+backend/bin
+*.log

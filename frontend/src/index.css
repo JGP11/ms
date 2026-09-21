@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@theme {
+  /* Paleta base MLB */
+  --color-mlb-navy: #041e42;
+  --color-mlb-red: #c8102e;
+
+  /* Neutrales */
+  --color-bg-main: #f7f7f7;
+  --color-surface: #ffffff;
+  --color-surface-secondary: #f0f0f0;
+  --color-border: #d9d9d9;
+  --color-text-main: #171717;
+  --color-text-secondary: #666666;
+  --color-text-disabled: #999999;
+
+  /* Estados */
+  --color-win: #16803c;
+  --color-loss: #c62828;
+
+  /* Tipografía */
+  --font-sans: "Inter", system-ui, sans-serif;
+
+  /* Forma */
+  --radius-default: 8px;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-bg-main);
+  color: var(--color-text-main);
+}
