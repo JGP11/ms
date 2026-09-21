@@ -25,7 +25,7 @@ Mientras hay un partido en juego, la pantalla se refresca sola cada 20 segundos.
 ## Reglas del producto
 
 - **Solo temporada regular.** No entran postemporada ni juegos de exhibición.
-- **Backtesting:** toda estadística se calcula hasta la fecha elegida, inclusive. Nunca se usan datos posteriores.
+- **Backtesting:** toda estadística se calcula hasta la fecha elegida, inclusive, y nunca con datos posteriores. El detalle de un partido es la excepción: se calcula **hasta el día anterior**, porque describe lo que cada equipo y cada lanzador traían al juego.
 - **Ventanas de 7, 5 y 3 días** por días calendario (7 = del día D−6 al D), y recalculan todas las columnas.
 - En los partidos del día, los "últimos 3/5" son por **cantidad de juegos**, no por días.
 - Promedios como se anotan en béisbol: PCT y OPS con 3 decimales y **sin el cero inicial** (`.568`), ERA y WHIP con 2.

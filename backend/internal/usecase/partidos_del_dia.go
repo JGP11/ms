@@ -99,9 +99,14 @@ func (uc *ObtenerPartidosDelDia) Detalle(
 	if err != nil {
 		return DetallePartido{}, err
 	}
+
+	// La tarjeta describe el enfrentamiento, así que sus estadísticas se calculan hasta
+	// el día anterior: lo que cada equipo y cada lanzador traían al juego. Si se
+	// incluyera el propio partido, la misma tarjeta cambiaría al terminar el juego.
+	fechaPrevia := fecha.AddDate(0, 0, -1)
 	for _, partido := range partidos {
 		if partido.ID == partidoID {
-			return uc.calcularDetalle(ctx, partido, temporada, fecha)
+			return uc.calcularDetalle(ctx, partido, temporada, fechaPrevia)
 		}
 	}
 	return DetallePartido{}, ErrPartidoNoEncontrado

@@ -12,8 +12,6 @@ export function usePartidosDelDia(fecha: string, temporada: number) {
   const esHoy = fecha === hoy()
   return useQuery<PartidosResponse>({
     queryKey: ['partidos', fecha, temporada],
-    // Los partidos de una fecha pasada están cerrados: se conservan sin volver a pedirlos.
-    staleTime: esHoy ? 0 : Infinity,
     refetchOnWindowFocus: esHoy,
     refetchInterval: (query) => {
       const hayEnVivo = query.state.data?.partidos.some((p) => p.estado === 'EnProgreso')

@@ -7,9 +7,14 @@ const ETIQUETAS_ESTADO: Record<string, string> = {
   Pospuesto: 'Pospuesto',
 }
 
-// Fecha de hoy en formato YYYY-MM-DD.
+// Fecha de hoy en formato YYYY-MM-DD, con la fecha **local** del usuario. Se arma a mano
+// en vez de usar toISOString(), que pasa a UTC: de noche devolvería el día siguiente y
+// el calendario ofrecería una fecha que el backend todavía considera futura.
 export function hoy(): string {
-  return new Date().toISOString().slice(0, 10)
+  const ahora = new Date()
+  const mes = String(ahora.getMonth() + 1).padStart(2, '0')
+  const dia = String(ahora.getDate()).padStart(2, '0')
+  return `${ahora.getFullYear()}-${mes}-${dia}`
 }
 
 // Texto a mostrar para el estado de un partido: la hora si aún no ha empezado.

@@ -29,6 +29,10 @@ export function PosicionesPage() {
     ventana,
   )
 
+  // Sin ningún partido finalizado no hay tabla que mostrar: todo saldría en cero.
+  const sinPartidosJugados =
+    data?.tabla_general.every((equipo) => equipo.g + equipo.p === 0) ?? false
+
   function actualizar(cambios: Record<string, string>) {
     const siguientes = new URLSearchParams(parametros)
     for (const [clave, valor] of Object.entries(cambios)) {
@@ -61,7 +65,13 @@ export function PosicionesPage() {
         </p>
       )}
 
-      {data && (
+      {data && sinPartidosJugados && (
+        <p className="rounded-lg border border-border bg-surface px-4 py-6 text-center text-text-secondary">
+          Todavía no hay partidos jugados hasta esta fecha.
+        </p>
+      )}
+
+      {data && !sinPartidosJugados && (
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-2">
             <TablaPosiciones equipos={data.tabla_general} desplazable />

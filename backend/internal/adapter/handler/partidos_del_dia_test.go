@@ -307,21 +307,24 @@ func TestPartidoDetalle(t *testing.T) {
 	respuesta := detalleDe(t, rec)
 
 	t.Run("TE1/TE2: racha y badges", func(t *testing.T) {
-		if respuesta.StatsLocal.Racha != "G1" {
-			t.Errorf("racha = %q, want G1", respuesta.StatsLocal.Racha)
+		// El equipo perdió el 09-09 y el partido que se mira es el 09-11: la racha con
+		// la que llegaba era de una derrota.
+		if respuesta.StatsLocal.Racha != "P1" {
+			t.Errorf("racha = %q, want P1", respuesta.StatsLocal.Racha)
 		}
 		badges := respuesta.StatsLocal.Badges
-		if len(badges) != 4 || badges[0] != "G" || badges[1] != "P" {
+		if len(badges) != 3 || badges[0] != "P" || badges[1] != "G" {
 			t.Errorf("badges inesperados: %v", badges)
 		}
 	})
 
 	t.Run("TE4/TE6: carreras y OPS", func(t *testing.T) {
-		if respuesta.StatsLocal.Carreras != "4.0" {
-			t.Errorf("carreras = %q, want 4.0", respuesta.StatsLocal.Carreras)
+		// Promedio de los tres partidos anteriores al que se mira (09-01, 09-06 y 09-09).
+		if respuesta.StatsLocal.Carreras != "3.7" {
+			t.Errorf("carreras = %q, want 3.7", respuesta.StatsLocal.Carreras)
 		}
-		if respuesta.StatsLocal.OPS != ".630" {
-			t.Errorf("OPS = %q, want .630", respuesta.StatsLocal.OPS)
+		if respuesta.StatsLocal.OPS != ".613" {
+			t.Errorf("OPS = %q, want .613", respuesta.StatsLocal.OPS)
 		}
 	})
 
@@ -330,29 +333,29 @@ func TestPartidoDetalle(t *testing.T) {
 		if pitcher.Nombre != "Pitcher Loc" {
 			t.Errorf("nombre = %q", pitcher.Nombre)
 		}
-		if pitcher.Record.Temp != "3-1" {
-			t.Errorf("récord de temporada = %q, want 3-1", pitcher.Record.Temp)
+		if pitcher.Record.Temp != "2-1" {
+			t.Errorf("récord de temporada = %q, want 2-1", pitcher.Record.Temp)
 		}
-		if pitcher.Record.VsR != "2-2" {
-			t.Errorf("récord contra el rival = %q, want 2-2", pitcher.Record.VsR)
+		if pitcher.Record.VsR != "1-2" {
+			t.Errorf("récord contra el rival = %q, want 1-2", pitcher.Record.VsR)
 		}
 	})
 
 	t.Run("PE3/PE4: ERA", func(t *testing.T) {
-		if respuesta.PitcherLocal.ERA.Ult3 != "3.00" {
-			t.Errorf("ERA últimas 3 = %q, want 3.00", respuesta.PitcherLocal.ERA.Ult3)
+		if respuesta.PitcherLocal.ERA.Ult3 != "3.18" {
+			t.Errorf("ERA últimas 3 = %q, want 3.18", respuesta.PitcherLocal.ERA.Ult3)
 		}
-		if respuesta.PitcherLocal.ERA.VsR != "3.91" {
-			t.Errorf("ERA contra el rival = %q, want 3.91", respuesta.PitcherLocal.ERA.VsR)
+		if respuesta.PitcherLocal.ERA.VsR != "4.50" {
+			t.Errorf("ERA contra el rival = %q, want 4.50", respuesta.PitcherLocal.ERA.VsR)
 		}
 	})
 
 	t.Run("PE5/PE6: WHIP", func(t *testing.T) {
-		if respuesta.PitcherLocal.WHIP.Ult3 != "0.89" {
-			t.Errorf("WHIP últimas 3 = %q, want 0.89", respuesta.PitcherLocal.WHIP.Ult3)
+		if respuesta.PitcherLocal.WHIP.Ult3 != "1.12" {
+			t.Errorf("WHIP últimas 3 = %q, want 1.12", respuesta.PitcherLocal.WHIP.Ult3)
 		}
-		if respuesta.PitcherLocal.WHIP.VsR != "1.00" {
-			t.Errorf("WHIP contra el rival = %q, want 1.00", respuesta.PitcherLocal.WHIP.VsR)
+		if respuesta.PitcherLocal.WHIP.VsR != "1.25" {
+			t.Errorf("WHIP contra el rival = %q, want 1.25", respuesta.PitcherLocal.WHIP.VsR)
 		}
 	})
 
@@ -404,33 +407,35 @@ func TestPartidoDetalle(t *testing.T) {
 		}
 	})
 
-	t.Run("B1: las estadísticas de equipo no incluyen el 09-12", func(t *testing.T) {
-		if respuesta.StatsLocal.Carreras != "4.0" {
-			t.Errorf("carreras = %q, want 4.0", respuesta.StatsLocal.Carreras)
+	t.Run("B1: las estadísticas del equipo son las previas al partido", func(t *testing.T) {
+		// Incluyendo el partido que se mira (09-11) el promedio sería 4.0.
+		if respuesta.StatsLocal.Carreras != "3.7" {
+			t.Errorf("carreras = %q, want 3.7", respuesta.StatsLocal.Carreras)
 		}
 	})
 
-	t.Run("B2/B3: las estadísticas del pitcher no incluyen el 09-13", func(t *testing.T) {
-		if respuesta.PitcherLocal.ERA.Ult3 != "3.00" {
-			t.Errorf("ERA = %q, want 3.00", respuesta.PitcherLocal.ERA.Ult3)
+	t.Run("B2/B3: las estadísticas del pitcher son las previas al partido", func(t *testing.T) {
+		// Sin el partido que se mira (09-11) ni el posterior (09-13).
+		if respuesta.PitcherLocal.ERA.Ult3 != "3.18" {
+			t.Errorf("ERA = %q, want 3.18", respuesta.PitcherLocal.ERA.Ult3)
 		}
-		if respuesta.PitcherLocal.Record.Temp != "3-1" {
-			t.Errorf("récord = %q, want 3-1", respuesta.PitcherLocal.Record.Temp)
+		if respuesta.PitcherLocal.Record.Temp != "2-1" {
+			t.Errorf("récord = %q, want 2-1", respuesta.PitcherLocal.Record.Temp)
 		}
 	})
 
-	t.Run("CR1/CR2/CR3: carrera completa contra el rival", func(t *testing.T) {
-		// Solo con la temporada actual la ERA contra el rival sería 3.75.
-		if respuesta.PitcherLocal.ERA.VsR != "3.91" {
-			t.Errorf("ERA contra el rival = %q, want 3.91 (carrera completa)", respuesta.PitcherLocal.ERA.VsR)
+	t.Run("CR1/CR2/CR3: carrera completa contra el rival, hasta el día anterior", func(t *testing.T) {
+		// Suma 2024, 2025 y las salidas de 2026 anteriores al partido. Incluyendo el
+		// propio partido, la ERA sería 3.91 y el récord 2-2.
+		if respuesta.PitcherLocal.ERA.VsR != "4.50" {
+			t.Errorf("ERA contra el rival = %q, want 4.50 (carrera completa hasta el día anterior)", respuesta.PitcherLocal.ERA.VsR)
 		}
 		// Con salidas contra otros rivales, el WHIP cambiaría.
-		if respuesta.PitcherLocal.WHIP.VsR != "1.00" {
-			t.Errorf("WHIP contra el rival = %q, want 1.00", respuesta.PitcherLocal.WHIP.VsR)
+		if respuesta.PitcherLocal.WHIP.VsR != "1.25" {
+			t.Errorf("WHIP contra el rival = %q, want 1.25", respuesta.PitcherLocal.WHIP.VsR)
 		}
-		// Con la salida del 09-13 el récord sería 2-3.
-		if respuesta.PitcherLocal.Record.VsR != "2-2" {
-			t.Errorf("récord contra el rival = %q, want 2-2", respuesta.PitcherLocal.Record.VsR)
+		if respuesta.PitcherLocal.Record.VsR != "1-2" {
+			t.Errorf("récord contra el rival = %q, want 1-2", respuesta.PitcherLocal.Record.VsR)
 		}
 	})
 }
