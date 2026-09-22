@@ -45,7 +45,12 @@ const temporadas900 = `{"stats":[{"splits":[{"season":"2024"},{"season":"2025"},
 
 const sinDatos = `{"stats":[]}`
 
-func scheduleFechaJSON(temporada int) []byte {
+// scheduleFechaJSON devuelve los partidos de una fecha, como la API: si la fecha pedida
+// no es la del fixture, no hay partidos.
+func scheduleFechaJSON(temporada int, fecha string) []byte {
+	if fecha != fmt.Sprintf("%d-09-11", temporada) {
+		return []byte(`{"dates":[]}`)
+	}
 	return []byte(fmt.Sprintf(`{"dates":[{"games":[
 {"gamePk":1,"officialDate":"%d-09-11","gameDate":"%d-09-11T23:10:00Z",
  "status":{"abstractGameState":"Final","detailedState":"Final"},
@@ -97,7 +102,7 @@ func mockMLBPartidos() http.Handler {
 		switch {
 		case r.URL.Path == "/schedule":
 			temporada, _ := strconv.Atoi(q.Get("season"))
-			_, _ = w.Write(scheduleFechaJSON(temporada))
+			_, _ = w.Write(scheduleFechaJSON(temporada, q.Get("date")))
 		case strings.HasPrefix(r.URL.Path, "/teams/") && strings.Contains(r.URL.Path, "/stats"):
 			if id == 100 || id == 200 {
 				_, _ = w.Write([]byte(gameLogBateo))

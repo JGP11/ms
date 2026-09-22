@@ -84,7 +84,9 @@ func (uc *ObtenerPartidosDelDia) Ejecutar(
 	if err != nil {
 		return nil, err
 	}
-	return domain.FiltrarPorBacktesting(partidos, fecha), nil
+	// La lista es la jornada de esa fecha: el calendario ya viene acotado por la API, así
+	// que no se le aplica el corte de las estadísticas, que son anteriores a la fecha.
+	return partidos, nil
 }
 
 // Detalle calcula las estadísticas de un partido de la fecha. Es la parte
@@ -100,13 +102,11 @@ func (uc *ObtenerPartidosDelDia) Detalle(
 		return DetallePartido{}, err
 	}
 
-	// La tarjeta describe el enfrentamiento, así que sus estadísticas se calculan hasta
-	// el día anterior: lo que cada equipo y cada lanzador traían al juego. Si se
-	// incluyera el propio partido, la misma tarjeta cambiaría al terminar el juego.
-	fechaPrevia := fecha.AddDate(0, 0, -1)
+	// Las estadísticas de la tarjeta usan el corte de la fecha (los días anteriores):
+	// describen lo que cada equipo y cada lanzador traían al juego.
 	for _, partido := range partidos {
 		if partido.ID == partidoID {
-			return uc.calcularDetalle(ctx, partido, temporada, fechaPrevia)
+			return uc.calcularDetalle(ctx, partido, temporada, fecha)
 		}
 	}
 	return DetallePartido{}, ErrPartidoNoEncontrado

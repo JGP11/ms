@@ -94,7 +94,10 @@ func (uc *ObtenerPosiciones) asignarAcceso(
 	temporada int,
 	fecha time.Time,
 ) error {
-	situaciones, err := uc.equipos.ObtenerSituacionPlayoffs(ctx, liga, temporada, fecha)
+	// La clasificación oficial devuelve la tabla al terminar el día que se le pide, así
+	// que se consulta el día anterior: nuestras estadísticas son anteriores a la fecha.
+	diaAnterior := fecha.AddDate(0, 0, -1)
+	situaciones, err := uc.equipos.ObtenerSituacionPlayoffs(ctx, liga, temporada, diaAnterior)
 	if err != nil {
 		return err
 	}

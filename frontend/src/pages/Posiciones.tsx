@@ -20,7 +20,9 @@ export function PosicionesPage() {
   const liga = parametros.get('liga') ?? 'AL'
   const ventana = parametros.get('ventana') ?? 'temporada'
   const fecha = parametros.get('fecha') ?? hoy()
-  const temporada = Number(parametros.get('temporada') ?? new Date().getFullYear())
+  // La temporada sale de la fecha elegida: al mirar un día de 2025 se ven los datos de
+  // 2025 hasta ese día, no los de la temporada en curso.
+  const temporada = Number(fecha.slice(0, 4))
 
   const { data, isPending, isError, error, refetch } = usePosiciones(
     liga,
@@ -29,12 +31,9 @@ export function PosicionesPage() {
     ventana,
   )
 
-  // Sin ningún partido finalizado no hay tabla que mostrar: todo saldría en cero.
-  const sinPartidosJugados =
-    data?.tabla_general.every((equipo) => equipo.g + equipo.p === 0) ?? false
-
   function actualizar(cambios: Record<string, string>) {
     const siguientes = new URLSearchParams(parametros)
+    siguientes.delete('temporada')
     for (const [clave, valor] of Object.entries(cambios)) {
       siguientes.set(clave, valor)
     }
@@ -65,13 +64,7 @@ export function PosicionesPage() {
         </p>
       )}
 
-      {data && sinPartidosJugados && (
-        <p className="rounded-lg border border-border bg-surface px-4 py-6 text-center text-text-secondary">
-          Todavía no hay partidos jugados hasta esta fecha.
-        </p>
-      )}
-
-      {data && !sinPartidosJugados && (
+      {data && (
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-2">
             <TablaPosiciones equipos={data.tabla_general} desplazable />

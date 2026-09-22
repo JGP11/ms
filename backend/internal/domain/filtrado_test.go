@@ -14,6 +14,8 @@ func mustFecha(t *testing.T, s string) time.Time {
 	return fecha
 }
 
+// La ventana cuenta hacia atrás desde el día anterior a la fecha elegida: 7 días son
+// de D−7 a D−1, y el día elegido nunca entra.
 func TestFiltrarPorVentanaTemporal(t *testing.T) {
 	fechaSel := mustFecha(t, "2026-09-11")
 	partidos := []Partido{
@@ -28,67 +30,37 @@ func TestFiltrarPorVentanaTemporal(t *testing.T) {
 		{Fecha: mustFecha(t, "2026-09-12")},
 	}
 
-	t.Run("V1: 7 dias incluye 09-05", func(t *testing.T) {
-		got := FiltrarPorVentanaTemporal(partidos, Ventana7Dias, fechaSel)
-		encontrado := false
-		for _, p := range got {
-			if p.Fecha.Equal(mustFecha(t, "2026-09-05")) {
-				encontrado = true
+	tiene := func(filtrados []Partido, dia string) bool {
+		for _, p := range filtrados {
+			if p.Fecha.Equal(mustFecha(t, dia)) {
+				return true
 			}
 		}
-		if !encontrado {
-			t.Error("09-05 deberia estar incluido en ventana de 7 dias")
-		}
-	})
+		return false
+	}
 
-	t.Run("V2: 7 dias excluye 09-04", func(t *testing.T) {
-		got := FiltrarPorVentanaTemporal(partidos, Ventana7Dias, fechaSel)
-		for _, p := range got {
-			if p.Fecha.Equal(mustFecha(t, "2026-09-04")) {
-				t.Error("09-04 no deberia estar incluido en ventana de 7 dias")
+	casos := []struct {
+		nombre   string
+		ventana  VentanaTemporal
+		dia      string
+		incluido bool
+	}{
+		{"V1: 7 días incluye 09-04 (primer día de la ventana)", Ventana7Dias, "2026-09-04", true},
+		{"V2: 7 días excluye 09-01 (anterior a la ventana)", Ventana7Dias, "2026-09-01", false},
+		{"V3: 7 días excluye 09-11 (el día elegido)", Ventana7Dias, "2026-09-11", false},
+		{"V4: 5 días excluye 09-05", Ventana5Dias, "2026-09-05", false},
+		{"V5: 3 días excluye 09-07", Ventana3Dias, "2026-09-07", false},
+		{"V6: temporada excluye 09-12 (posterior)", VentanaTemporada, "2026-09-12", false},
+		{"V7: temporada excluye 09-11 (el día elegido)", VentanaTemporada, "2026-09-11", false},
+	}
+	for _, c := range casos {
+		t.Run(c.nombre, func(t *testing.T) {
+			got := FiltrarPorVentanaTemporal(partidos, c.ventana, fechaSel)
+			if tiene(got, c.dia) != c.incluido {
+				t.Errorf("día %s: incluido = %v, want %v", c.dia, tiene(got, c.dia), c.incluido)
 			}
-		}
-	})
-
-	t.Run("V3: 7 dias incluye 09-11", func(t *testing.T) {
-		got := FiltrarPorVentanaTemporal(partidos, Ventana7Dias, fechaSel)
-		encontrado := false
-		for _, p := range got {
-			if p.Fecha.Equal(mustFecha(t, "2026-09-11")) {
-				encontrado = true
-			}
-		}
-		if !encontrado {
-			t.Error("09-11 deberia estar incluido en ventana de 7 dias")
-		}
-	})
-
-	t.Run("V4: 5 dias excluye 09-06", func(t *testing.T) {
-		got := FiltrarPorVentanaTemporal(partidos, Ventana5Dias, fechaSel)
-		for _, p := range got {
-			if p.Fecha.Equal(mustFecha(t, "2026-09-06")) {
-				t.Error("09-06 no deberia estar incluido en ventana de 5 dias")
-			}
-		}
-	})
-
-	t.Run("V5: 3 dias excluye 09-08", func(t *testing.T) {
-		got := FiltrarPorVentanaTemporal(partidos, Ventana3Dias, fechaSel)
-		for _, p := range got {
-			if p.Fecha.Equal(mustFecha(t, "2026-09-08")) {
-				t.Error("09-08 no deberia estar incluido en ventana de 3 dias")
-			}
-		}
-	})
-
-	t.Run("V6: temporada excluye 09-12", func(t *testing.T) {
-		got := FiltrarPorVentanaTemporal(partidos, VentanaTemporada, fechaSel)
-		for _, p := range got {
-			if p.Fecha.Equal(mustFecha(t, "2026-09-12")) {
-				t.Error("09-12 no deberia estar incluido (posterior a fecha seleccionada)")
-			}
-		}
-	})
+		})
+	}
 }
 
 func TestFiltrarPorBacktesting(t *testing.T) {
@@ -99,8 +71,11 @@ func TestFiltrarPorBacktesting(t *testing.T) {
 		{Fecha: mustFecha(t, "2026-09-12")},
 	}
 	got := FiltrarPorBacktesting(partidos, fechaSel)
-	if len(got) != 2 {
-		t.Fatalf("esperaba 2 partidos, got %d", len(got))
+	if len(got) != 1 {
+		t.Fatalf("esperaba 1 partido (el anterior a la fecha), got %d", len(got))
+	}
+	if dia := got[0].Fecha.Day(); dia != 10 {
+		t.Errorf("el partido conservado es el día %d, want 10", dia)
 	}
 }
 
@@ -121,7 +96,7 @@ func TestObtenerUltimosNPartidos(t *testing.T) {
 		if len(got) != 3 {
 			t.Fatalf("esperaba 3, got %d", len(got))
 		}
-		want := []int{5, 4, 3}
+		want := []int{4, 3, 2}
 		for i, p := range got {
 			if p.ID != want[i] {
 				t.Errorf("pos %d: ID = %d, want %d", i, p.ID, want[i])
@@ -129,12 +104,12 @@ func TestObtenerUltimosNPartidos(t *testing.T) {
 		}
 	})
 
-	t.Run("N2: ultimos 5", func(t *testing.T) {
+	t.Run("N2: ultimos 5, solo hay 4 anteriores a la fecha", func(t *testing.T) {
 		got := ObtenerUltimosNPartidos(partidos, equipoID, 5, fechaSel)
-		if len(got) != 5 {
-			t.Fatalf("esperaba 5, got %d", len(got))
+		if len(got) != 4 {
+			t.Fatalf("esperaba 4, got %d", len(got))
 		}
-		want := []int{5, 4, 3, 2, 1}
+		want := []int{4, 3, 2, 1}
 		for i, p := range got {
 			if p.ID != want[i] {
 				t.Errorf("pos %d: ID = %d, want %d", i, p.ID, want[i])
@@ -142,10 +117,10 @@ func TestObtenerUltimosNPartidos(t *testing.T) {
 		}
 	})
 
-	t.Run("N3: pedir 10, solo 5 disponibles", func(t *testing.T) {
+	t.Run("N3: pedir 10, solo 4 disponibles", func(t *testing.T) {
 		got := ObtenerUltimosNPartidos(partidos, equipoID, 10, fechaSel)
-		if len(got) != 5 {
-			t.Fatalf("esperaba 5, got %d", len(got))
+		if len(got) != 4 {
+			t.Fatalf("esperaba 4, got %d", len(got))
 		}
 	})
 }

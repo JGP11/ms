@@ -328,20 +328,22 @@ func TestHandlerPosicionesEstructura(t *testing.T) {
 
 	t.Run("H7: columnas presentes", func(t *testing.T) {
 		lider := buscarEquipo(t, respuesta.TablaGeneral, "E100")
-		if lider.Ganados != 5 || lider.Perdidos != 0 {
-			t.Errorf("líder G-P = %d-%d, want 5-0", lider.Ganados, lider.Perdidos)
+		// La fecha es el 09-11, que no entra: quedan los partidos del 05-01, 09-01, 09-06
+		// y 09-09.
+		if lider.Ganados != 4 || lider.Perdidos != 0 {
+			t.Errorf("líder G-P = %d-%d, want 4-0", lider.Ganados, lider.Perdidos)
 		}
 		if lider.PCT != "1.000" {
 			t.Errorf("PCT = %q, want 1.000", lider.PCT)
 		}
-		if lider.Racha != "G5" {
-			t.Errorf("Racha = %q, want G5", lider.Racha)
+		if lider.Racha != "G4" {
+			t.Errorf("Racha = %q, want G4", lider.Racha)
 		}
 		if lider.Casa != "3-0" {
 			t.Errorf("Casa = %q, want 3-0", lider.Casa)
 		}
-		if lider.Vis != "2-0" {
-			t.Errorf("Vis = %q, want 2-0", lider.Vis)
+		if lider.Vis != "1-0" {
+			t.Errorf("Vis = %q, want 1-0", lider.Vis)
 		}
 		if lider.LogoURL == "" || lider.Color == "" {
 			t.Errorf("faltan logo o color: %+v", lider)
@@ -440,13 +442,13 @@ func TestHandlerPosicionesBacktesting(t *testing.T) {
 	h, cerrar := handlerDePrueba(t, mockMLB())
 	defer cerrar()
 
-	t.Run("B1: el partido del 09-12 no cuenta", func(t *testing.T) {
+	t.Run("B1: el partido de la fecha elegida no cuenta", func(t *testing.T) {
 		rec := pedir(h, "liga=AL&temporada=2026&fecha=2026-09-11&ventana=temporada")
 		respuesta := posicionesDe(t, rec)
 		lider := buscarEquipo(t, respuesta.TablaGeneral, "E100")
-		// El fixture tiene 6 partidos; con fecha 09-11 solo 5 cuentan.
-		if lider.Ganados != 5 {
-			t.Errorf("Ganados = %d, want 5 (el partido posterior no debe contar)", lider.Ganados)
+		// El fixture tiene 6 partidos; con fecha 09-11 cuentan los 4 anteriores.
+		if lider.Ganados != 4 {
+			t.Errorf("Ganados = %d, want 4 (ni el partido del día ni los posteriores)", lider.Ganados)
 		}
 	})
 
@@ -459,12 +461,13 @@ func TestHandlerPosicionesBacktesting(t *testing.T) {
 		}
 	})
 
-	t.Run("B3: ventana de 7 días usa solo 09-05 a 09-11", func(t *testing.T) {
+	t.Run("B3: la ventana de 7 días son los 7 días anteriores (09-04 a 09-10)", func(t *testing.T) {
 		rec := pedir(h, "liga=AL&temporada=2026&fecha=2026-09-11&ventana=7")
 		respuesta := posicionesDe(t, rec)
 		equipo := buscarEquipo(t, respuesta.TablaGeneral, "E101")
-		if equipo.Ganados != 2 || equipo.Perdidos != 1 {
-			t.Errorf("G-P = %d-%d, want 2-1", equipo.Ganados, equipo.Perdidos)
+		// Entran el 09-06 (local, gana) y el 09-09 (local, gana).
+		if equipo.Ganados != 2 || equipo.Perdidos != 0 {
+			t.Errorf("G-P = %d-%d, want 2-0", equipo.Ganados, equipo.Perdidos)
 		}
 	})
 }
@@ -503,23 +506,23 @@ func TestHandlerPosicionesVentana(t *testing.T) {
 		if paTemp == paSiete {
 			t.Errorf("PA no cambió al cambiar de ventana: %q", paTemp)
 		}
-		if paTemp != "2.0" {
-			t.Errorf("PA temporada = %q, want 2.0", paTemp)
+		if paTemp != "1.0" {
+			t.Errorf("PA temporada = %q, want 1.0", paTemp)
 		}
 	})
 
 	t.Run("V4: casa y visitante reflejan la ventana", func(t *testing.T) {
 		c := buscarEquipo(t, tres.TablaGeneral, "E101")
-		// En los últimos 3 días: 09-09 (local, gana) y 09-11 (visitante, pierde).
-		if c.Casa != "1-0" || c.Vis != "0-1" {
-			t.Errorf("Casa/Vis = %q/%q, want 1-0/0-1", c.Casa, c.Vis)
+		// En los últimos 3 días (09-08 a 09-10) solo entra el 09-09, en casa y ganado.
+		if c.Casa != "1-0" || c.Vis != "0-0" {
+			t.Errorf("Casa/Vis = %q/%q, want 1-0/0-0", c.Casa, c.Vis)
 		}
 	})
 
 	t.Run("V5: racha usa partidos de la ventana", func(t *testing.T) {
 		c := buscarEquipo(t, tres.TablaGeneral, "E101")
-		if c.Racha != "P1" {
-			t.Errorf("Racha = %q, want P1", c.Racha)
+		if c.Racha != "G1" {
+			t.Errorf("Racha = %q, want G1", c.Racha)
 		}
 	})
 
@@ -550,8 +553,8 @@ func TestHandlerPosicionesOrden(t *testing.T) {
 				t.Fatalf("desorden en la tabla general: %d ganados antes que %d", anterior.Ganados, actual.Ganados)
 			}
 		}
-		if respuesta.TablaGeneral[0].Ganados != 5 {
-			t.Errorf("el primero debería tener 5 ganados, got %d", respuesta.TablaGeneral[0].Ganados)
+		if respuesta.TablaGeneral[0].Ganados != 4 {
+			t.Errorf("el primero debería tener 4 ganados, got %d", respuesta.TablaGeneral[0].Ganados)
 		}
 	})
 

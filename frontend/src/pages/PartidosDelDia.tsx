@@ -10,12 +10,15 @@ export function PartidosDelDiaPage() {
   const [parametros, setParametros] = useSearchParams()
 
   const fecha = parametros.get('fecha') ?? hoy()
-  const temporada = Number(parametros.get('temporada') ?? new Date().getFullYear())
+  // La temporada sale de la fecha elegida: al mirar un día de 2025 se ven los datos de
+  // 2025 hasta ese día, no los de la temporada en curso.
+  const temporada = Number(fecha.slice(0, 4))
 
   const { data, isPending, isError, error, refetch } = usePartidosDelDia(fecha, temporada)
 
   function cambiarFecha(nueva: string) {
     const siguientes = new URLSearchParams(parametros)
+    siguientes.delete('temporada')
     siguientes.set('fecha', nueva)
     setParametros(siguientes)
   }

@@ -5,12 +5,14 @@ import (
 	"time"
 )
 
-// FiltrarPorBacktesting devuelve solo los partidos con fecha ≤ fechaSeleccionada (inclusive).
+// FiltrarPorBacktesting devuelve los partidos anteriores a la fecha seleccionada. La
+// fecha marca el inicio del periodo, no su final: al mirar un día se ven los datos con
+// los que se llegó a él, sin los partidos de ese mismo día.
 func FiltrarPorBacktesting(partidos []Partido, fechaSeleccionada time.Time) []Partido {
-	finDia := obtenerFechaDia(fechaSeleccionada).Add(24 * time.Hour)
+	inicio := obtenerFechaDia(fechaSeleccionada)
 	var result []Partido
 	for _, p := range partidos {
-		if p.Fecha.Before(finDia) {
+		if p.Fecha.Before(inicio) {
 			result = append(result, p)
 		}
 	}
@@ -18,8 +20,9 @@ func FiltrarPorBacktesting(partidos []Partido, fechaSeleccionada time.Time) []Pa
 }
 
 // FiltrarPorVentanaTemporal filtra partidos según la ventana temporal activa.
-// Temporada: todos los partidos hasta la fecha seleccionada.
-// 7/5/3 días: partidos dentro del rango [fecha - (N-1), fecha].
+// Temporada: todos los partidos anteriores a la fecha seleccionada.
+// 7/5/3 días: los partidos de los N días anteriores, contando hacia atrás desde el día
+// previo a la fecha (7 días = de D−7 a D−1).
 func FiltrarPorVentanaTemporal(partidos []Partido, ventana VentanaTemporal, fechaSeleccionada time.Time) []Partido {
 	switch ventana {
 	case VentanaTemporada:
@@ -29,11 +32,11 @@ func FiltrarPorVentanaTemporal(partidos []Partido, ventana VentanaTemporal, fech
 		if days == 0 {
 			return FiltrarPorBacktesting(partidos, fechaSeleccionada)
 		}
-		inicio := obtenerFechaDia(fechaSeleccionada).AddDate(0, 0, -(days - 1))
-		finDia := obtenerFechaDia(fechaSeleccionada).Add(24 * time.Hour)
+		fin := obtenerFechaDia(fechaSeleccionada)
+		inicio := fin.AddDate(0, 0, -days)
 		var result []Partido
 		for _, p := range partidos {
-			if !p.Fecha.Before(inicio) && p.Fecha.Before(finDia) {
+			if !p.Fecha.Before(inicio) && p.Fecha.Before(fin) {
 				result = append(result, p)
 			}
 		}
@@ -58,12 +61,12 @@ func ObtenerUltimosNPartidos(partidos []Partido, equipoID int, n int, fechaSelec
 	return ordenados
 }
 
-// FiltrarResultadosPorBacktesting devuelve los resultados con fecha ≤ fechaSeleccionada.
+// FiltrarResultadosPorBacktesting devuelve los resultados anteriores a la fecha seleccionada.
 func FiltrarResultadosPorBacktesting(resultados []ResultadoEquipo, fechaSeleccionada time.Time) []ResultadoEquipo {
-	finDia := obtenerFechaDia(fechaSeleccionada).Add(24 * time.Hour)
+	inicio := obtenerFechaDia(fechaSeleccionada)
 	var filtrados []ResultadoEquipo
 	for _, r := range resultados {
-		if r.Fecha.Before(finDia) {
+		if r.Fecha.Before(inicio) {
 			filtrados = append(filtrados, r)
 		}
 	}
@@ -107,12 +110,12 @@ func ExtraerCarrerasDeResultados(resultados []ResultadoEquipo) []int {
 	return carreras
 }
 
-// FiltrarSalidasPorBacktesting devuelve las salidas con fecha ≤ fechaSeleccionada.
+// FiltrarSalidasPorBacktesting devuelve las salidas anteriores a la fecha seleccionada.
 func FiltrarSalidasPorBacktesting(salidas []SalidaPitcher, fechaSeleccionada time.Time) []SalidaPitcher {
-	finDia := obtenerFechaDia(fechaSeleccionada).Add(24 * time.Hour)
+	inicio := obtenerFechaDia(fechaSeleccionada)
 	var filtradas []SalidaPitcher
 	for _, s := range salidas {
-		if s.Fecha.Before(finDia) {
+		if s.Fecha.Before(inicio) {
 			filtradas = append(filtradas, s)
 		}
 	}

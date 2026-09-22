@@ -10,8 +10,11 @@ func TestFiltrarResultadosPorBacktesting(t *testing.T) {
 		{Fecha: mustFecha(t, "2026-09-12"), Ganado: true, Carreras: 7},
 	}
 	got := FiltrarResultadosPorBacktesting(resultados, fecha)
-	if len(got) != 2 {
-		t.Fatalf("esperaba 2 resultados, got %d", len(got))
+	if len(got) != 1 {
+		t.Fatalf("esperaba 1 resultado (el anterior a la fecha), got %d", len(got))
+	}
+	if got[0].Fecha.Day() != 10 {
+		t.Errorf("el resultado conservado es el día %d, want 10", got[0].Fecha.Day())
 	}
 }
 
@@ -66,8 +69,11 @@ func TestFiltrarSalidasPorBacktesting(t *testing.T) {
 		{Fecha: mustFecha(t, "2026-09-12"), IP: 7},
 	}
 	got := FiltrarSalidasPorBacktesting(salidas, fecha)
-	if len(got) != 2 {
-		t.Fatalf("esperaba 2 salidas, got %d", len(got))
+	if len(got) != 1 {
+		t.Fatalf("esperaba 1 salida (la anterior a la fecha), got %d", len(got))
+	}
+	if got[0].Fecha.Day() != 5 {
+		t.Errorf("la salida conservada es el día %d, want 5", got[0].Fecha.Day())
 	}
 }
 
